@@ -53,7 +53,7 @@ To aggregate runs, write each seed to its own folder (`--output_dir results/seed
 
 | File | Description |
 |---|---|
-| [`FASP_github.zip`](https://github.com/chandar-lab/FASP/releases/download/v1.0-artifacts/FASP_github.zip) | Full code bundle used in the Colab notebook (484 MB) |
+| [`FASP_github.zip`](https://github.com/chandar-lab/FASP/releases/download/v1.0-artifacts/FASP_github.zip) | Archived original code bundle (484 MB). Not needed: it predates the Python 3.12 fixes, so use the repository instead |
 | [`unbiased.pt`](https://github.com/chandar-lab/FASP/releases/download/v1.0-artifacts/unbiased.pt) | Toxicity classifier — place in `./saved_models/unbiased/` (502 MB) |
 
 All files are in the [v1.0-artifacts release](https://github.com/chandar-lab/FASP/releases/tag/v1.0-artifacts).
