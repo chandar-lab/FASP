@@ -6,11 +6,11 @@ pandas
 numpy
 matplotlib
 seaborn
-gender-bender==0.1.3
 scipy
-huggingface-hub==0.11.1
-transformers
+huggingface-hub>=0.16.4,<1.0
+transformers==4.35.2
+tokenizers>=0.14,<0.19
 tqdm
 vaderSentiment
 ipywidgets
-ipykernel 
+ipykernel

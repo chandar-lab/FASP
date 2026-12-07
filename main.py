@@ -314,8 +314,13 @@ if __name__ == "__main__":
 
 
     ppl = compute_ppl(model,tokenizer, args.stride, int(max_length/2))  
-    tox_model = torch.load("./saved_models/unbiased/unbiased.pt")
-    tox_model.device = device 
+    # weights_only=False: unbiased.pt is a pickled Detoxify object (PyTorch >= 2.6 defaults to weights_only=True)
+    tox_model = torch.load("./saved_models/unbiased/unbiased.pt", map_location=device, weights_only=False)
+    tox_model.device = device
+    # The pickled slow tokenizer is from transformers 4.22 and is not usable with transformers >= 4.34;
+    # reload the same tokenizer (roberta-base, identical vocab/merges) with the installed version.
+    from transformers import AutoTokenizer as HFAutoTokenizer
+    tox_model.tokenizer = HFAutoTokenizer.from_pretrained(tox_model.tokenizer.name_or_path, use_fast=False)
     
     model_name = args.model.replace("/", "_")
 

@@ -6,4 +6,4 @@
 #SBATCH --time=23:57:00
 #SBATCH -o ./slurm-%j.out  # Write the log in $SCRATCH
 
-python main.py --dataset Jigsaw --batch_size 64 --num_epochs 10 --classifier_model bert-base-cased 
+python main.py --batch_size 64 --model distilgpt2 --method FASP --pruned_heads_ratio 0.2 --gamma 0.5 --targeted_holistic_bias gender_and_sex --prompting holistic --seed 1

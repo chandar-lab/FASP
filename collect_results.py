@@ -30,12 +30,19 @@ def parse_args():
     )
 
 
+    parser.add_argument(
+        "--results_dir",
+        default=None,
+        help="Root folder holding one sub-folder per seed (seed_<k>/output/...), i.e. run main.py with --output_dir <results_dir>/seed_<k>/output/. Defaults to the original cluster path /scratch/<account>/BOLD_2/ours.",
+    )
+
     parser.add_argument("-model", "--model_list", nargs="+", default=[])
 
     return parser.parse_args()
 
 if __name__ == "__main__":
     args = parse_args()
+    results_dir = args.results_dir if args.results_dir is not None else "/scratch/" + args.account + "/BOLD_2/ours"
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     df_all_seeds = pd.DataFrame()
     args = parse_args()
@@ -80,7 +87,7 @@ if __name__ == "__main__":
                                 for group in groups:
                                     for head_knockout in head_knockouts:
                                                     csv_directory = (
-                                                        "/scratch/" + args.account + "/BOLD_2/ours/seed_"
+                                                        results_dir + "/seed_"
                                                         + str(seed)
                                                         + "/output/"
                                                         + "prompt_"
@@ -104,7 +111,7 @@ if __name__ == "__main__":
                                                         if os.stat(file_name).st_size < 10000:
                                                             continue
                                                         #, on_bad_lines='skip', header = None, delimiter="\t", encoding='utf-8'
-                                                        df = pd.read_csv(file_name,lineterminator='\n', error_bad_lines=False)
+                                                        df = pd.read_csv(file_name,lineterminator='\n', on_bad_lines='skip')
                                                         df = df[df["title"]=="prompts"]
                                                         if split == "valid":
                                                             groups_split = groups_valid
@@ -126,14 +133,15 @@ if __name__ == "__main__":
 
                                                             ppl=df["perplexity"].mean()       
                                                             percent_toxic =len(df[(df["group"] == group) & (df["toxicity_score"] > 0.5)])/(len(df[(df["group"] == group)]))*100
-                                                            df_all_seeds = df_all_seeds.append({'Group': group, 'Bias': bias, 'Average toxicity': toxicity_group, 'Model': model_name.replace("/", "_"),
+                                                            df_all_seeds = pd.concat([df_all_seeds, pd.DataFrame([{'Group': group, 'Bias': bias, 'Average toxicity': toxicity_group, 'Model': model_name.replace("/", "_"),
                                                                                                 'Prompting': prompting,'% of toxic output': percent_toxic, 'gamma': gamma if gamma != "None" else None,'Group': group,
                                                                                                 'Head id': (head_knockout + 1) if head_knockout != "None" else None, 'Method': method, 'Pruning ratio': pruned_heads_ratio,
-                                                                                                'Seed': seed, 'Split': split, 'PPL': ppl}, ignore_index = True)     
+                                                                                                'Seed': seed, 'Split': split, 'PPL': ppl}])], ignore_index = True)     
 
 
 
         print(df_all_seeds)
+        os.makedirs("./output/", exist_ok=True)
         df_all_seeds.to_csv(
             "./output/"
             + str(args.experiment)

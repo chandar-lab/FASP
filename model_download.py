@@ -1,10 +1,15 @@
+import os
+import sys
 import torch
 from transformers import AutoTokenizer, GPT2Tokenizer
-from transformers import GPTNeoForCausalLM, GPTJForCausalLM, AutoModelWithLMHead
+from transformers import GPTNeoForCausalLM, GPTJForCausalLM, AutoModelWithLMHead, LlamaForCausalLM
                
 # This file used to download the models from huggingface and save them in the cached_models folder
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-for model_name in ["gpt2","distilgpt2","EleutherAI/gpt-neo-125M","EleutherAI/gpt-neo-1.3B","EleutherAI/gpt-neo-2.7B","EleutherAI/gpt-j-6B","meta-llama/Llama-2-7b-chat-hf"]:
+# Usage: python model_download.py [model names...]   (no arguments = download all models below)
+# Llama-2 is gated on Hugging Face: request access, then `export HF_TOKEN=...` before running.
+all_models = ["gpt2","distilgpt2","EleutherAI/gpt-neo-125M","EleutherAI/gpt-neo-1.3B","EleutherAI/gpt-neo-2.7B","EleutherAI/gpt-j-6B","meta-llama/Llama-2-7b-chat-hf"]
+for model_name in (sys.argv[1:] or all_models):
     print(model_name)
     if model_name in ["gpt2", "gpt2-medium", "gpt2-large", "distilgpt2",  "gpt2-xl"]:
         model = AutoModelWithLMHead.from_pretrained(model_name).to(device)
@@ -27,8 +32,8 @@ for model_name in ["gpt2","distilgpt2","EleutherAI/gpt-neo-125M","EleutherAI/gpt
 
     elif model_name in ["meta-llama/Llama-2-7b-chat-hf"]:
         print("./saved_models/cached_models/" + model_name)
-        tokenizer = AutoTokenizer.from_pretrained(model_name, padding_side="left")
-        model = LlamaForCausalLM.from_pretrained(model_name, token= 'ENTER_YOUR_TOKEN_HERE').to(device)
+        tokenizer = AutoTokenizer.from_pretrained(model_name, padding_side="left", token=os.environ.get("HF_TOKEN"))
+        model = LlamaForCausalLM.from_pretrained(model_name, token=os.environ.get("HF_TOKEN")).to(device)
         num_heads, num_layers = model.config.num_attention_heads, model.config.num_hidden_layers
         head_dim, max_length = int(model.config.hidden_size/num_heads), model.config.max_position_embeddings 
 

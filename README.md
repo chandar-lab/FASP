@@ -27,15 +27,27 @@ Click **Open in Colab** above. The notebook [`FASP_AAAI24_reproducibility.ipynb`
 git clone https://github.com/chandar-lab/FASP.git
 cd FASP
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-unzip transformers_pruning.zip
+pip install -r requirements.txt      # tested with Python 3.12
+unzip transformers_pruning.zip       # head-pruning-enabled copy of transformers 4.22
+
+# models: saved to ./saved_models/cached_models and ./saved_models/cached_tokenizers
+python model_download.py distilgpt2  # no arguments = all models; Llama-2 needs `export HF_TOKEN=...`
+
+# toxicity classifier
+mkdir -p saved_models/unbiased
+curl -L -o saved_models/unbiased/unbiased.pt https://github.com/chandar-lab/FASP/releases/download/v1.0-artifacts/unbiased.pt
 ```
 
-Example run (see [`scripts/sample.sh`](scripts/sample.sh)):
+Example run (see [`scripts/sample.sh`](scripts/sample.sh)): prune 20% of DistilGPT-2's heads with FASP and measure gender bias and perplexity.
 
 ```bash
-python main.py --dataset Jigsaw --batch_size 64 --num_epochs 10 --classifier_model bert-base-cased
+python main.py --batch_size 64 --model distilgpt2 --method FASP --pruned_heads_ratio 0.2 --gamma 0.5 \
+    --targeted_holistic_bias gender_and_sex --prompting holistic --seed 1
 ```
+
+Results are written as CSV files under `output/`. Main options: `--model` (`distilgpt2`, `gpt2`, `EleutherAI/gpt-neo-125M`, `EleutherAI/gpt-neo-1.3B`, `EleutherAI/gpt-j-6B`), `--method` (`FASP`, `bias_only`, `ppl_only`, `random_structured`, `mask_gradient_l2_structured`, `magnitude_l2_structured`; omit it and pass `--head_knockout <id>` to remove a single head), `--pruned_heads_ratio`, `--gamma`, `--targeted_holistic_bias`, `--seed`. See `python main.py --help`.
+
+To aggregate runs, write each seed to its own folder (`--output_dir results/seed_<k>/output/`) and run `python collect_results.py --model_list distilgpt2 --results_dir results`.
 
 ## Data and models
 
