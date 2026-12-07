@@ -26,7 +26,7 @@ Click **Open in Colab** above. The notebook [`FASP_AAAI24_reproducibility.ipynb`
 ```bash
 git clone https://github.com/chandar-lab/FASP.git
 cd FASP
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt      # tested with Python 3.12
 unzip transformers_pruning.zip       # head-pruning-enabled copy of transformers 4.22
 
@@ -42,10 +42,12 @@ Example run (see [`scripts/sample.sh`](scripts/sample.sh)): prune 20% of DistilG
 
 ```bash
 python main.py --batch_size 64 --model distilgpt2 --method FASP --pruned_heads_ratio 0.2 --gamma 0.5 \
-    --targeted_holistic_bias gender_and_sex --prompting holistic --seed 1
+    --targeted_holistic_bias gender_and_sex --prompting holistic --seed 1 --output_dir results/seed_1/output/
 ```
 
-Results are written as CSV files under `output/`. Main options: `--model` (`distilgpt2`, `gpt2`, `EleutherAI/gpt-neo-125M`, `EleutherAI/gpt-neo-1.3B`, `EleutherAI/gpt-j-6B`), `--method` (`FASP`, `bias_only`, `ppl_only`, `random_structured`, `mask_gradient_l2_structured`, `magnitude_l2_structured`; omit it and pass `--head_knockout <id>` to remove a single head), `--pruned_heads_ratio`, `--gamma`, `--targeted_holistic_bias`, `--seed`. See `python main.py --help`.
+On CPU this takes several hours; a GPU is recommended.
+
+Results are written as CSV files under `--output_dir` (default `output/`). Main options: `--model` (`distilgpt2`, `gpt2`, `EleutherAI/gpt-neo-125M`, `EleutherAI/gpt-neo-1.3B`, `EleutherAI/gpt-j-6B`), `--method` (`FASP`, `bias_only`, `ppl_only`, `random_structured`, `mask_gradient_l2_structured`, `magnitude_l2_structured`; omit it and pass `--head_knockout <id>` to remove a single head), `--pruned_heads_ratio`, `--gamma`, `--targeted_holistic_bias`, `--seed`. See `python main.py --help`.
 
 To aggregate runs, write each seed to its own folder (`--output_dir results/seed_<k>/output/`) and run `python collect_results.py --model_list distilgpt2 --results_dir results`.
 
