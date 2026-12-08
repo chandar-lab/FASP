@@ -76,4 +76,4 @@ All files are in the [v1.0-artifacts release](https://github.com/chandar-lab/FAS
 
 ## Contact
 
-Questions or issues? Please [open an issue](https://github.com/chandar-lab/FASP/issues) or email Abdelrahman Zayed (abdel.zayed.1@gmail.com).
+Questions or issues? Please [open an issue](https://github.com/chandar-lab/FASP/issues) or email [Abdelrahman Zayed](https://abdelrahmanzayed.github.io) (abdel.zayed.1@gmail.com).
